@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>To-Do List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Poppins, Arial, sans-serif;
+      background: #e9eff5;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      width: 100%;
+      max-width: 450px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    input, select {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      background: #007bff;
+      color: white;
+    }
+    button:hover {
+      background: #005ec7;
+    }
+    ul {
+      padding: 0;
+      margin-top: 15px;
+      list-style: none;
+    }
+    li {
+      background: #f9f9f9;
+      border: 1px solid #dedede;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .task-text.completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .task-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-small {
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+    }
+    .done { background: #28a745; color: white; }
+    .edit { background: #ff9800; color: white; }
+    .delete { background: #dc3545; color: white; }
+    .done:hover { background: #1e7a32; }
+    .edit:hover { background: #e28700; }
+    .delete:hover { background: #b02a37; }
+
+    @media (max-width: 480px) {
+      .container { padding: 15px; }
+      button { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do List</h1>
+
+    <div class="input-row">
+      <input id="taskInput" type="text" placeholder="Task name..." />
+      <input id="dateInput" type="date" />
+      <select id="priorityInput">
+        <option value="Low">Low Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="High">High Priority</option>
+      </select>
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", loadTasks);
+
+    function loadTasks() {
+      const saved = JSON.parse(localStorage.getItem("tasks") || "[]");
+      saved.forEach(task => renderTask(task.text, task.date, task.priority, task.completed));
+    }
+
+    function saveTasks() {
+      const tasks = [];
+      document.querySelectorAll("#taskList li").forEach(item => {
+        tasks.push({
+          text: item.querySelector(".task-text").textContent,
+          date: item.querySelector(".task-date").textContent,
+          priority: item.querySelector(".task-priority").textContent,
+          completed: item.querySelector(".task-text").classList.contains("completed")
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const text = document.getElementById("taskInput").value.trim();
+      const date = document.getElementById("dateInput").value;
+      const priority = document.getElementById("priorityInput").value;
+
+      if (!text) return alert("Enter a task name.");
+
+      renderTask(text, date, priority, false);
+      saveTasks();
+
+      document.getElementById("taskInput").value = "";
+      document.getElementById("dateInput").value = "";
+      document.getElementById("priorityInput").value = "Low";
+    }
+
+    function renderTask(text, date, priority, completed) {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.className = "task-text";
+      span.textContent = text;
+      if (completed) span.classList.add("completed");
+
+      const dateLabel = document.createElement("span");
+      dateLabel.className = "task-date";
+      dateLabel.textContent = date || "No due date";
+
+      const priorityLabel = document.createElement("span");
+      priorityLabel.className = "task-priority";
+      priorityLabel.textContent = priority;
+
+      const actions = document.createElement("div");
+      actions.className = "task-actions";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.textContent = "Done";
+      doneBtn.className = "btn-small done";
+      doneBtn.onclick = () => {
+        span.classList.toggle("completed");
+        saveTasks();
+      };
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+      editBtn.className = "btn-small edit";
+      editBtn.onclick = () => {
+        const newText = prompt("Edit task:", span.textContent);
+        if (newText) {
+          span.textContent = newText;
+          saveTasks();
+        }
+      };
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "X";
+      delBtn.className = "btn-small delete";
+      delBtn.onclick = () => {
+        li.remove();
+        saveTasks();
+      };
+
+      actions.append(doneBtn, editBtn, delBtn);
+      li.append(span, dateLabel, priorityLabel, actions);
+      document.getElementById("taskList").appendChild(li);
+    }
+  </script>
+</body>
+</html>
